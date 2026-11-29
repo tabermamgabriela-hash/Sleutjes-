@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#24543b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Sleutjes">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<title>Caderno de Campo Sleutjes</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--green:#24543b;--green2:#367653;--bg:#f4f7f4;--ink:#203027;--muted:#65756b;--line:#dce5dd;--white:#fff;--orange:#a85a12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--green);color:white;padding:18px max(18px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0}header small{opacity:.85}.wrap{max-width:1180px;margin:auto;padding:18px}
+nav{display:flex;gap:8px;overflow:auto;padding:4px 0 14px}
+nav button,.btn{border:0;border-radius:10px;padding:10px 14px;background:#e5eee7;color:var(--green);font-weight:650;cursor:pointer;white-space:nowrap}
+nav button.active,.btn.primary{background:var(--green);color:white}.btn.danger{background:#fae7e4;color:#9b3025}.btn.subtle{background:#edf1ed;color:#34483a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #183b2410}
+.metric{font-size:28px;font-weight:750;color:var(--green)}.muted,small{color:var(--muted)}h2{font-size:19px;margin:4px 0 14px}h3{font-size:16px;margin:0 0 12px}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}input,select,textarea{width:100%;border:1px solid #cbd8cd;border-radius:9px;padding:10px;font:inherit;background:white;color:var(--ink)}
+textarea{min-height:76px;resize:vertical}.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-size:12px;text-transform:uppercase}
+.tablewrap{overflow:auto}.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#e7f1e9;color:#24543b;font-size:12px;font-weight:700}.warn{background:#fff0db;color:#93500d}.bad{background:#fbe7e5;color:#9b3025}.hidden{display:none!important}.notice{padding:12px;border-radius:10px;background:#fff5df;color:#765019;margin:10px 0}.success{background:#e8f4eb;color:#24543b}.foot{font-size:12px;color:var(--muted);padding:20px 0}
+@media(max-width:600px){.wrap{padding:12px}header{padding:15px}.metric{font-size:24px}}
+</style></head>
+<body>
+<header><div><h1>🌿 Caderno de Campo Sleutjes</h1><small>Produção • Qualidade • Rastreabilidade</small></div><div><span id="session">Acesso multiusuário</span> <button class="btn subtle" id="logoutBtn">Sair</button></div></header>
+<section id="authGate" style="max-width:560px;margin:24px auto;padding:16px">
+ <div class="card"><h2>🌿 Acesso ao Sleutjes</h2><p class="muted">Entre com seu e-mail e senha individuais. Os registros são compartilhados com a equipe na nuvem.</p>
+ <div id="setupBox" class="hidden"></div>
+ <div id="loginBox"><label>E-mail</label><input id="loginEmail" type="email" autocomplete="username"><label>Senha</label><input id="loginPassword" type="password" autocomplete="current-password"><div class="actions"><button class="btn primary" id="loginBtn">Entrar</button></div><p class="muted">As contas são criadas pelo administrador. Não existe cadastro público.</p></div>
+ <p id="authMsg" class="notice">Configure o servidor para habilitar o acesso compartilhado.</p></div>
+</section>
+<div id="appShell" class="hidden">
+<nav id="nav">
+<button class="active" data-page="inicio">Visão geral</button><button data-page="producao">Produção e lotes</button><button data-page="qualidade">Inspeção de qualidade</button><button data-page="nao">Não conformidades</button><button data-page="insumos">Insumos e estoque</button><button data-page="aplicacoes">Aplicações</button><button data-page="atividades">Registro de atividades</button><button data-page="historico">Histórico</button><button data-page="config">Configurações</button><button data-page="relatorios">Relatórios</button>
+</nav>
+<section id="inicio" class="page">
+<h2>Painel da propriedade</h2>
+<div class="grid">
+<div class="card"><div class="muted">Estufas cadastradas</div><div class="metric">3</div></div>
+<div class="card"><div class="muted">Bancadas cadastradas</div><div class="metric">5</div></div>
+<div class="card"><div class="muted">Registros neste dispositivo</div><div class="metric" id="count">0</div></div>
+<div class="card"><div class="muted">Itens de estoque</div><div class="metric" id="stockcount">0</div></div>
+</div>
+<div class="card"><h3>Estrutura cadastrada</h3><div class="tablewrap"><table><thead><tr><th>Estufa</th><th>Bancada</th><th>Cultura</th></tr></thead><tbody>
+<tr><td>Estufa 1</td><td>Bancada 1</td><td>Azaleia</td></tr><tr><td>Estufa 1</td><td>Bancada 2</td><td>Alocasia</td></tr><tr><td>Estufa 2</td><td>Bancada 3</td><td>Azaleia</td></tr><tr><td>Estufa 3</td><td>Bancada 4</td><td>Azaleia</td></tr><tr><td>Estufa 3</td><td>Bancada 5</td><td>Spaty</td></tr></tbody></table></div></div>
+<div class="notice">Esta versão salva os dados neste navegador/dispositivo. Para uso oficial, vários usuários, autenticação segura e sincronização entre aparelhos, será necessário conectar um servidor com banco de dados e controles de acesso.</div>
+</section>
+<section id="producao" class="page hidden"><h2>Produção e lotes semanais</h2>
+<div class="card"><h3>Novo registro de lote / produção</h3><form id="prodForm"><div class="formgrid">
+<div><label>Semana de referência</label><input name="semana" type="week" required></div><div><label>Lote da propriedade</label><input name="lote" id="lote" required></div>
+<div><label>Estufa</label><select name="estufa"><option>Estufa 1</option><option>Estufa 2</option><option>Estufa 3</option></select></div>
+<div><label>Bancada</label><select name="bancada"><option>Bancada 1</option><option>Bancada 2</option><option>Bancada 3</option><option>Bancada 4</option><option>Bancada 5</option></select></div>
+<div><label>Cultura</label><select name="cultura"><option>Azaleia</option><option>Alocasia</option><option>Spaty</option><option>Outra</option></select></div>
+<div><label>Quantidade inicial</label><input name="inicial" type="number" min="0" required></div><div><label>Quantidade atual</label><input name="atual" type="number" min="0"></div><div><label>Perdas / descartes</label><input name="perdas" type="number" min="0" value="0"></div>
+<div><label>Motivo das perdas</label><input name="motivo"></div><div><label>Responsável</label><input name="responsavel" required></div></div><label>Observações</label><textarea name="obs"></textarea><div class="actions"><button class="btn primary">Salvar registro</button><button type="button" class="btn subtle" onclick="gerarLote()">Gerar lote automaticamente</button></div></form></div>
+<div class="card"><h3>Registros de produção</h3><div id="prodList"></div></div></section>
+<section id="qualidade" class="page hidden"><h2>Inspeção de qualidade</h2><div class="card"><form id="qualForm"><div class="formgrid">
+<div><label>Data</label><input name="data" type="date" required></div><div><label>Estufa</label><select name="estufa"><option>Estufa 1</option><option>Estufa 2</option><option>Estufa 3</option></select></div><div><label>Bancada</label><select name="bancada"><option>Bancada 1</option><option>Bancada 2</option><option>Bancada 3</option><option>Bancada 4</option><option>Bancada 5</option></select></div><div><label>Lote semanal</label><input name="lote" required></div>
+<div><label>Quantidade A1</label><input name="a1" type="number" min="0" value="0"></div><div><label>Quantidade A2</label><input name="a2" type="number" min="0" value="0"></div><div><label>Descarte</label><input name="descarte" type="number" min="0" value="0"></div><div><label>Responsável</label><input name="responsavel" required></div></div><label>Observações / critérios utilizados</label><textarea name="obs"></textarea><div class="actions"><button class="btn primary">Registrar inspeção e confirmar</button></div></form></div><div class="card"><h3>Inspeções registradas</h3><div id="qualList"></div></div></section>
+<section id="nao" class="page hidden"><h2>Não conformidades e ações</h2><div class="card"><form id="ncForm"><div class="formgrid"><div><label>Data</label><input name="data" type="date" required></div><div><label>Local / estufa</label><select name="estufa"><option>Estufa 1</option><option>Estufa 2</option><option>Estufa 3</option></select></div><div><label>Bancada</label><select name="bancada"><option>Bancada 1</option><option>Bancada 2</option><option>Bancada 3</option><option>Bancada 4</option><option>Bancada 5</option></select></div><div><label>Lote</label><input name="lote"></div><div><label>Responsável</label><input name="responsavel" required></div><div><label>Prazo</label><input name="prazo" type="date"></div></div><label>Descrição da ocorrência</label><textarea name="descricao" required></textarea><label>Causa identificada</label><textarea name="causa"></textarea><label>Ação corretiva / preventiva</label><textarea name="acao"></textarea><div class="actions"><button class="btn primary">Registrar não conformidade</button></div></form></div><div class="card"><h3>Ocorrências</h3><div id="ncList"></div></div></section>
+<section id="insumos" class="page hidden"><h2>Cadastro e controle de insumos</h2><div class="card"><form id="stockForm"><div class="formgrid"><div><label>Produto</label><input name="produto" required></div><div><label>Categoria</label><select name="categoria"><option>Defensivo agrícola</option><option>Fertilizante / adubo</option><option>Substrato</option><option>Limpeza / desinfecção</option><option>Material de produção / embalagem</option><option>Outro</option></select></div><div><label>Fabricante / fornecedor</label><input name="fornecedor"></div><div><label>Lote do fabricante</label><input name="lote"></div><div><label>Validade</label><input name="validade" type="date"></div><div><label>Quantidade atual</label><input name="qtd" type="number" min="0" step="any" required></div><div><label>Unidade</label><input name="unidade" placeholder="L, kg, un..." required></div><div><label>Estoque mínimo</label><input name="minimo" type="number" min="0" step="any" value="0"></div><div><label>Armazenamento</label><input name="local"></div><div><label>Responsável pelo cadastro</label><input name="responsavel" required></div></div><div class="actions"><button class="btn primary">Cadastrar insumo</button></div></form></div><div class="card"><h3>Estoque e alertas</h3><div id="stockList"></div></div></section>
+<section id="aplicacoes" class="page hidden"><h2>Registro de aplicações</h2><div class="card"><form id="appForm"><div class="formgrid"><div><label>Data</label><input name="data" type="date" required></div><div><label>Produto / insumo</label><input name="produto" required></div><div><label>Estufa</label><select name="estufa"><option>Estufa 1</option><option>Estufa 2</option><option>Estufa 3</option></select></div><div><label>Bancada</label><select name="bancada"><option>Bancada 1</option><option>Bancada 2</option><option>Bancada 3</option><option>Bancada 4</option><option>Bancada 5</option></select></div><div><label>Lote semanal</label><input name="lote"></div><div><label>Dosagem e unidade</label><input name="dosagem"></div><div><label>Responsável</label><input name="responsavel" required></div></div><label>Orientação de rótulo/bula, segurança e observações</label><textarea name="obs"></textarea><div class="actions"><button class="btn primary">Registrar aplicação e confirmar</button></div></form></div><div class="card"><h3>Aplicações registradas</h3><div id="appList"></div></div></section>
+<section id="atividades" class="page hidden"><h2>Registro de atividades</h2>
+<div class="card"><h3>Nova atividade</h3><form id="activityForm"><div class="formgrid">
+<div><label>Data</label><input name="data" type="date" required></div>
+<div><label>Atividade realizada</label><input name="atividade" placeholder="Ex.: limpeza, poda, irrigação, conferência..." required></div>
+<div><label>Estufa</label><select name="estufa"><option>Estufa 1</option><option>Estufa 2</option><option>Estufa 3</option></select></div>
+<div><label>Bancada</label><select name="bancada"><option>Bancada 1</option><option>Bancada 2</option><option>Bancada 3</option><option>Bancada 4</option><option>Bancada 5</option></select></div>
+<div><label>Cultura</label><select name="cultura"><option>Azaleia</option><option>Alocasia</option><option>Spaty</option><option>Outra</option></select></div>
+<div><label>Lote semanal</label><input name="lote" placeholder="Informe ou gere o lote"></div>
+<div><label>Duração da atividade (minutos)</label><input name="duracao" type="number" min="1" step="1" placeholder="Ex.: 45" required></div>
+<div><label>Ferramenta utilizada</label><select name="ferramenta" id="toolSelect"><option>Tesoura de poda</option><option>Pulverizador</option><option>Mangueira</option><option>Carrinho</option><option>Enxada</option><option>Equipamento de proteção</option><option>Sem ferramenta</option><option value="Manual">Manual</option></select></div>
+<div id="manualToolWrap" class="hidden"><label>Descreva a ferramenta (manual)</label><input name="ferramentaManual" placeholder="Digite a ferramenta utilizada"></div>
+<div><label>Responsável</label><input name="responsavel" required></div>
+<div><label>Foto (opcional)</label><input name="foto" type="file" accept="image/*"></div>
+</div><label>Descrição / observações</label><textarea name="obs" placeholder="Descreva o que foi realizado, quantidade ou ocorrências"></textarea>
+<p class="muted">A foto não é obrigatória. É possível registrar a atividade e seu tempo mesmo sem anexar imagem.</p>
+<div class="actions"><button class="btn primary">Salvar atividade</button></div></form></div>
+<div class="card"><h3>Atividades registradas</h3><div id="activityList"></div></div></section>
+<section id="historico" class="page hidden"><h2>Histórico de atividades</h2><div class="card"><p class="muted">Registros com data, hora e responsável. Esta versão não permite apagar registros pela interface.</p><div id="historyList"></div></div></section>
+<section id="config" class="page hidden"><h2>Configurações e usuários</h2><div class="card"><h3>Administração</h3><form id="userForm" class="hidden"><div class="formgrid"><div><label>Nome</label><input name="nome" required></div><div><label>E-mail de acesso</label><input name="email" type="email" required></div><div><label>Senha inicial (mínimo 10 caracteres)</label><input name="password" type="password" minlength="10" required></div><div><label>Perfil</label><select name="perfil"><option value="employee">Funcionário</option><option value="admin">Administrador</option></select></div></div><p class="muted">Área exclusiva do administrador. Crie aqui os acessos individuais dos funcionários.</p><button class="btn primary">Criar acesso do funcionário</button></form><div id="userList"></div></div>
+<div class="card"><h3>Backup e restauração</h3><p class="muted">Exporte uma cópia dos dados deste navegador. Guarde o arquivo em local seguro.</p><div class="actions"><button class="btn primary" onclick="backup()">Exportar backup JSON</button><label class="btn subtle">Importar backup<input type="file" accept="application/json" onchange="restore(event)" hidden></label></div></div></section>
+<section id="relatorios" class="page hidden"><h2>Relatórios</h2><div class="card"><p>Gere uma visão imprimível dos registros disponíveis neste dispositivo. Use a opção “Salvar como PDF” na janela de impressão.</p><div class="actions"><button class="btn primary" onclick="window.print()">Imprimir / salvar PDF</button><button class="btn subtle" onclick="backup()">Exportar dados</button></div><div id="reportSummary"></div></div></section>
+<div class="foot">Caderno de Campo Sleutjes • Protótipo versão 4 • Multiusuário com sincronização Supabase. • Registro de atividades incluído; fotos são opcionais.</div>
+</div></div>
+<script>
+const keys=['prod','qual','nc','stock','apps','activities','users','hist'];
+let db={}; keys.forEach(k=>db[k]=JSON.parse(localStorage.getItem('ccs_'+k)||'[]'));
+let currentUser=null,isAdmin=false,apiToken=localStorage.getItem('sleutjes_token')||'';
+const $=id=>document.getElementById(id);
+function setMsg(t){$('authMsg').textContent=t}
+async function api(path,options={}){const headers={'Content-Type':'application/json',...(options.headers||{})};if(apiToken)headers.Authorization='Bearer '+apiToken;const r=await fetch('/api'+path,{...options,headers});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||'Erro de comunicação com o servidor.');return data;}
+async function cloudSave(k){if(!apiToken)return;for(const x of db[k]){try{await api('/records/'+encodeURIComponent(k)+'/'+encodeURIComponent(String(x.id||'')),{method:'PUT',body:JSON.stringify({payload:x})});}catch(e){setMsg('Falha ao sincronizar: '+e.message);return;}}}
+function save(k){localStorage.setItem('ccs_'+k,JSON.stringify(db[k]));render();cloudSave(k)}
+async function loadCloud(){try{const local={};for(const k of keys)local[k]=[...db[k]];const {records=[]}=await api('/records');for(const k of keys){const remote=records.filter(r=>r.category===k).map(r=>r.payload);const byId=new Map();[...remote,...local[k]].forEach(x=>byId.set(String(x.id||JSON.stringify(x)),x));db[k]=[...byId.values()];localStorage.setItem('ccs_'+k,JSON.stringify(db[k]));await cloudSave(k);}render();setMsg('Conectado • dados sincronizados na nuvem.');}catch(e){setMsg('Erro ao carregar dados: '+e.message);}}
+async function enterApp(user){currentUser=user;isAdmin=user.role==='admin';$('authGate').classList.add('hidden');$('appShell').classList.remove('hidden');$('session').textContent=user.email;document.querySelector('[data-page="config"]').classList.toggle('hidden',!isAdmin);$('userForm').classList.toggle('hidden',!isAdmin);await loadCloud();await refreshUsers();}
+async function startSession(){if(!apiToken){$('authGate').classList.remove('hidden');$('appShell').classList.add('hidden');return;}try{const {user}=await api('/auth/me');await enterApp(user);}catch{apiToken='';localStorage.removeItem('sleutjes_token');$('authGate').classList.remove('hidden');$('appShell').classList.add('hidden');}}
+$('loginBtn').onclick=async()=>{try{const {token,user}=await api('/auth/login',{method:'POST',body:JSON.stringify({email:$('loginEmail').value.trim(),password:$('loginPassword').value})});apiToken=token;localStorage.setItem('sleutjes_token',token);await enterApp(user);}catch(e){setMsg('Não foi possível entrar: '+e.message);}};
+function stamp(){return new Date().toLocaleString('pt-BR')}
+function record(type,detail,who){db.hist.unshift({type,detail,who:who||'Não informado',when:stamp()});save('hist')}
+function data(form){return Object.fromEntries(new FormData(form).entries())}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function table(items,cols){if(!items.length)return '<p class="muted">Nenhum registro ainda.</p>';return '<div class="tablewrap"><table><thead><tr>'+cols.map(c=>'<th>'+c[0]+'</th>').join('')+'</tr></thead><tbody>'+items.map(x=>'<tr>'+cols.map(c=>'<td>'+esc(c[1](x))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
+function gerarLote(){let d=new Date(), y=d.getFullYear(), jan=new Date(y,0,1), w=Math.ceil((((d-jan)/86400000)+jan.getDay()+1)/7);document.getElementById('lote').value=`${y}-S${String(w).padStart(2,'0')}`}
+function bind(id,key,type,detailFn){document.getElementById(id).addEventListener('submit',e=>{e.preventDefault();let x=data(e.target);x.id=crypto.randomUUID?crypto.randomUUID():String(Date.now());x.criado=stamp();db[key].unshift(x);save(key);record(type,detailFn(x),x.responsavel);e.target.reset();alert('Registro salvo neste dispositivo. Confirme a identificação do responsável conforme o procedimento interno.')})}
+bind('prodForm','prod','Produção',x=>`${x.lote} • ${x.estufa}/${x.bancada} • ${x.cultura}`);
+bind('qualForm','qual','Inspeção',x=>`${x.lote} • A1 ${x.a1}, A2 ${x.a2}, descarte ${x.descarte}`);
+bind('ncForm','nc','Não conformidade',x=>`${x.estufa}/${x.bancada} • ${x.descricao}`);
+bind('stockForm','stock','Cadastro de insumo',x=>`${x.produto} • ${x.qtd} ${x.unidade}`);
+bind('appForm','apps','Aplicação',x=>`${x.produto} • ${x.estufa}/${x.bancada} • lote ${x.lote}`);
+// Registro de atividades: foto opcional e duração registrada independentemente da imagem.
+const toolSelect=document.getElementById('toolSelect');
+toolSelect.addEventListener('change',()=>document.getElementById('manualToolWrap').classList.toggle('hidden',toolSelect.value!=='Manual'));
+document.getElementById('activityForm').addEventListener('submit',e=>{
+ e.preventDefault(); const form=e.target, x=data(form), file=form.elements.foto.files[0];
+ const finish=(photo)=>{x.foto=photo||'';x.ferramentaFinal=x.ferramenta==='Manual'?(x.ferramentaManual||'Manual - não especificada'):x.ferramenta;x.id=crypto.randomUUID?crypto.randomUUID():String(Date.now());x.criado=stamp();db.activities.unshift(x);save('activities');record('Atividade',`${x.atividade} • ${x.estufa}/${x.bancada} • ${x.duracao} min • ${x.ferramentaFinal}`,x.responsavel);form.reset();document.getElementById('manualToolWrap').classList.add('hidden');alert('Atividade registrada. A foto era opcional.');};
+ if(file){if(file.size>2*1024*1024){alert('A foto deve ter até 2 MB. Você pode salvar sem foto.');return;}const reader=new FileReader();reader.onload=()=>finish(reader.result);reader.onerror=()=>alert('Não foi possível ler a foto. Tente novamente ou salve sem imagem.');reader.readAsDataURL(file);}else finish('');
+});
+$('userForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,x=data(f);try{await api('/admin/users',{method:'POST',body:JSON.stringify({name:x.nome,email:x.email,password:x.password,role:x.perfil})});f.reset();await refreshUsers();alert('Usuário criado com sucesso.');}catch(err){alert('Não foi possível criar usuário: '+err.message);}});
+async function refreshUsers(){if(!isAdmin)return;try{const {users}=await api('/admin/users');$('userList').innerHTML=table(users,[['Nome',x=>x.name],['E-mail',x=>x.email],['Perfil',x=>x.role==='admin'?'Administrador':'Funcionário'],['Acesso',x=>x.active?'Ativo':'Bloqueado']]);}catch(e){setMsg(e.message);}}
+function render(){
+document.getElementById('count').textContent=db.hist.length;document.getElementById('stockcount').textContent=db.stock.length;
+document.getElementById('prodList').innerHTML=table(db.prod,[['Data',x=>x.criado],['Lote',x=>x.lote],['Local',x=>x.estufa+' / '+x.bancada],['Cultura',x=>x.cultura],['Inicial',x=>x.inicial],['Atual',x=>x.atual],['Perdas',x=>x.perdas]]);
+document.getElementById('qualList').innerHTML=table(db.qual,[['Data',x=>x.data],['Lote',x=>x.lote],['A1',x=>x.a1],['A2',x=>x.a2],['Descarte',x=>x.descarte],['Responsável',x=>x.responsavel]]);
+document.getElementById('ncList').innerHTML=table(db.nc,[['Data',x=>x.data],['Local',x=>x.estufa+' / '+x.bancada],['Ocorrência',x=>x.descricao],['Ação',x=>x.acao],['Responsável',x=>x.responsavel]]);
+document.getElementById('stockList').innerHTML=db.stock.length?'<div class="tablewrap"><table><thead><tr><th>Produto</th><th>Qtd.</th><th>Validade</th><th>Alertas</th><th>Fornecedor</th></tr></thead><tbody>'+db.stock.map(x=>{let exp=x.validade&&((new Date(x.validade)-new Date())/86400000)<=30,low=Number(x.qtd)<=Number(x.minimo);return `<tr><td>${esc(x.produto)}</td><td>${esc(x.qtd)} ${esc(x.unidade)}</td><td>${esc(x.validade)}</td><td>${low?'<span class="tag bad">Estoque baixo</span> ':''}${exp?'<span class="tag warn">Validade próxima</span>':''}${!low&&!exp?'<span class="tag">Regular</span>':''}</td><td>${esc(x.fornecedor)}</td></tr>`}).join('')+'</tbody></table></div>':'<p class="muted">Nenhum insumo cadastrado.</p>';
+document.getElementById('appList').innerHTML=table(db.apps,[['Data',x=>x.data],['Produto',x=>x.produto],['Local',x=>x.estufa+'/'+x.bancada],['Lote',x=>x.lote],['Dosagem',x=>x.dosagem],['Responsável',x=>x.responsavel]]);
+document.getElementById('activityList').innerHTML=table(db.activities,[['Data',x=>x.data],['Atividade',x=>x.atividade],['Local',x=>x.estufa+' / '+x.bancada],['Cultura',x=>x.cultura],['Lote',x=>x.lote],['Duração',x=>x.duracao+' min'],['Ferramenta',x=>x.ferramentaFinal],['Responsável',x=>x.responsavel],['Foto',x=>x.foto?'Anexada':'Sem foto']]);
+document.getElementById('historyList').innerHTML=table(db.hist,[['Data/hora',x=>x.when],['Tipo',x=>x.type],['Detalhe',x=>x.detail],['Responsável',x=>x.who]]);
+document.getElementById('userList').innerHTML=table(db.users,[['Nome',x=>x.nome],['Usuário',x=>x.usuario],['Perfil',x=>x.perfil]]);
+document.getElementById('reportSummary').innerHTML=`<p>Produção: ${db.prod.length} • Inspeções: ${db.qual.length} • Não conformidades: ${db.nc.length} • Insumos: ${db.stock.length} • Aplicações: ${db.apps.length} • Atividades: ${db.activities.length}</p>`;
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));document.getElementById(b.dataset.page).classList.remove('hidden')});
+function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-caderno-sleutjes.json';a.click();URL.revokeObjectURL(a.href)}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);keys.forEach(k=>{if(Array.isArray(x[k])){db[k]=x[k];localStorage.setItem('ccs_'+k,JSON.stringify(db[k]))}});render();alert('Backup importado.')}catch{alert('Arquivo de backup inválido.')}};r.readAsText(f)}
+$('logoutBtn').onclick=async()=>{apiToken='';localStorage.removeItem('sleutjes_token');currentUser=null;isAdmin=false;$('appShell').classList.add('hidden');$('authGate').classList.remove('hidden');$('session').textContent='Sessão encerrada';};
+startSession();
+if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script></body></html>
